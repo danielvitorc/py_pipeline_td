@@ -1,0 +1,22 @@
+# Variáveis Sensíveis
+.env
+
+# Mapeamento de setores (contém e-mails internos)
+config/setores.json
+
+# Planilha de dados
+*.xlsx
+*.xls
+*.csv
+
+# Pasta com Planilhas e exportações
+exports/
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Artefatos de deploy
+deploy/

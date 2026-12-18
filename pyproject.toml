@@ -1,7 +1,7 @@
 [project]
 name = "py-pipeline-td"
-version = "0.1.0"
-description = ""
+version = "0.2.0"
+description = "Conciliação TD x RM e distribuição automática de e-mails por setor"
 authors = [
     {name = "Daniel",email = "danielvitorcz@gmail.com"}
 ]
@@ -13,7 +13,31 @@ dependencies = [
     "openpyxl (>=3.1.5,<4.0.0)"
 ]
 
+[project.scripts]
+td-merge = "pipeline_td.cli:main_merge"
+td-emails = "pipeline_td.cli:main_emails"
+td-setores = "pipeline_td.cli:main_setores"
+
+[tool.poetry]
+packages = [{ include = "pipeline_td", from = "src" }]
+
+[tool.poetry.group.dev.dependencies]
+pytest = ">=8.0"
+ruff = ">=0.8"
+mypy = ">=1.13"
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
 build-backend = "poetry.core.masonry.api"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP"]
+
+[tool.mypy]
+python_version = "3.13"
+files = ["src/pipeline_td/domain"]
+ignore_missing_imports = true
