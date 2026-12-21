@@ -6,7 +6,7 @@ import smtplib
 import unicodedata
 from collections.abc import Generator
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from email.message import EmailMessage
 
 from imap_tools import AND, MailBox
@@ -53,10 +53,11 @@ class ClienteEmail:
         self._mailbox.logout()
 
     def buscar_mensagens(self) -> Generator[MensagemEmail]:
+        ontem = date.today() - timedelta(days=1)
         uids = self._mailbox.uids(
-            AND(seen=False, from_=self._settings.email_remetente_filtro, date_gte=date.today())
+            AND(seen=False, from_=self._settings.email_remetente_filtro, date_gte=ontem)
         )
-        logger.info("📬  %d mensagens não lidas encontradas", len(uids))
+        logger.info("📬  %d mensagens não lidas encontradas (últimos 2 dias)", len(uids))
         if not uids:
             return
         for msg in self._mailbox.fetch(uid_list=uids, mark_seen=False, bulk=50):
