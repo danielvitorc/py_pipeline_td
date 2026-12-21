@@ -64,7 +64,9 @@ def executar_rotina(settings: Settings, cliente_email=None) -> ResumoEmails:
             setor = buscar_setor(mensagem.matricula, df_setores)
             if not setor:
                 resumo.sem_setor += 1
-                logger.warning("⚠️  Matrícula %s sem setor: %s", mensagem.matricula, mensagem.assunto)
+                logger.warning(
+                    "⚠️  Matrícula %s sem setor: %s", mensagem.matricula, mensagem.assunto
+                )
                 continue
 
             destinatarios = settings.mapeamento_setores.get(setor)
@@ -83,7 +85,8 @@ def executar_rotina(settings: Settings, cliente_email=None) -> ResumoEmails:
             cliente_email.__exit__(None, None, None)
 
     logger.info(
-        "📊  Ciclo concluído — analisadas: %d | encaminhadas: %d | sem matrícula: %d | sem setor: %d",
+        "📊  Ciclo concluído — analisadas: %d | encaminhadas: %d"
+        " | sem matrícula: %d | sem setor: %d",
         resumo.mensagens_analisadas,
         resumo.encaminhadas,
         resumo.sem_matricula,

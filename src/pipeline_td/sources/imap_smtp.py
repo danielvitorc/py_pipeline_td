@@ -52,8 +52,10 @@ class ClienteEmail:
                 pass
         self._mailbox.logout()
 
-    def buscar_mensagens(self) -> Generator[MensagemEmail, None, None]:
-        uids = self._mailbox.uids(AND(seen=False, from_=self._settings.email_remetente_filtro, date_gte=date.today()))
+    def buscar_mensagens(self) -> Generator[MensagemEmail]:
+        uids = self._mailbox.uids(
+            AND(seen=False, from_=self._settings.email_remetente_filtro, date_gte=date.today())
+        )
         logger.info("📬  %d mensagens não lidas encontradas (a partir de hoje)", len(uids))
         if not uids:
             return
