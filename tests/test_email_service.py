@@ -1,9 +1,4 @@
-"""Testes do roteamento de e-mails com cliente de e-mail dublê (sem rede).
-
-O serviço recebe o cliente por injeção; aqui ele é substituído por um dublê
-que registra encaminhamentos e marcações de flag, permitindo verificar as
-regras de roteamento sem IMAP/SMTP reais.
-"""
+"""Testes do roteamento de e-mails com cliente de e-mail dublê (sem rede)."""
 
 from types import SimpleNamespace
 
@@ -24,13 +19,10 @@ class ClienteFalso:
     def buscar_mensagens(self):
         return self.mensagens
 
-    def mensagem_processada(self, mensagem):
-        return "PROCESSED_OK" in mensagem.flags
-
     def marcar_processada(self, mensagem):
         self.marcadas.append(mensagem.uid)
 
-    def encaminhar(self, mensagem, corpo_html, destinatarios):
+    def encaminhar(self, mensagem, destinatarios):
         self.encaminhadas.append((mensagem.uid, tuple(destinatarios)))
 
 
@@ -38,8 +30,6 @@ def _settings(mapeamento):
     return SimpleNamespace(
         planilha_verificacao="exports/sra-merge/MERGE-*.xlsx",
         mapeamento_setores=mapeamento,
-        imap_flag_processado="PROCESSED_OK",
-        dias_janela_busca=2,
     )
 
 
@@ -55,11 +45,10 @@ def _planilha():
 
 def _mensagens():
     return [
-        MensagemEmail(uid="1", assunto="ja processada", flags=("PROCESSED_OK",), matricula="23800"),
-        MensagemEmail(uid="2", assunto="sem matricula", flags=(), matricula=None),
-        MensagemEmail(uid="3", assunto="sem setor", flags=(), matricula="424242"),
-        MensagemEmail(uid="4", assunto="por matricula", flags=(), matricula="23800"),
-        MensagemEmail(uid="5", assunto="por chapa", flags=(), matricula="999999"),
+        MensagemEmail(uid="1", assunto="sem matricula", corpo_html="", matricula=None),
+        MensagemEmail(uid="2", assunto="sem setor", corpo_html="", matricula="424242"),
+        MensagemEmail(uid="3", assunto="por matricula", corpo_html="", matricula="23800"),
+        MensagemEmail(uid="4", assunto="por chapa", corpo_html="", matricula="999999"),
     ]
 
 
@@ -76,16 +65,15 @@ def test_rotina_roteia_por_matricula_chapa_e_registra_pendencias(monkeypatch):
 
     resumo = email_service.executar_rotina(settings, cliente_email=cliente)
 
-    assert resumo.mensagens_analisadas == 5
-    assert resumo.ignoradas_por_flag == 1
+    assert resumo.mensagens_analisadas == 4
     assert resumo.sem_matricula == 1
     assert resumo.sem_setor == 1
     assert resumo.encaminhadas == 2
     assert cliente.encaminhadas == [
-        ("4", ("gestor@exemplo.com",)),
-        ("5", ("frota@exemplo.com",)),
+        ("3", ("gestor@exemplo.com",)),
+        ("4", ("frota@exemplo.com",)),
     ]
-    assert cliente.marcadas == ["4", "5"]
+    assert cliente.marcadas == ["3", "4"]
 
 
 def test_rotina_registra_setor_sem_mapeamento(monkeypatch):
