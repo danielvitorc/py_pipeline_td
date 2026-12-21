@@ -56,7 +56,7 @@ class ClienteEmail:
         uids = self._mailbox.uids(
             AND(seen=False, from_=self._settings.email_remetente_filtro, date_gte=date.today())
         )
-        logger.info("📬  %d mensagens não lidas encontradas (a partir de hoje)", len(uids))
+        logger.info("📬  %d mensagens não lidas encontradas", len(uids))
         if not uids:
             return
         for msg in self._mailbox.fetch(uid_list=uids, mark_seen=False, bulk=50):
