@@ -45,7 +45,6 @@ def comando_emails(args: argparse.Namespace) -> int:
     resumo = email_service.executar_rotina(settings)
     print(f"Planilha usada: {resumo.planilha_usada}")
     print(f"Mensagens analisadas: {resumo.mensagens_analisadas}")
-    print(f"Ignoradas por flag: {resumo.ignoradas_por_flag}")
     print(f"Encaminhadas: {resumo.encaminhadas}")
     print(f"Sem matricula: {resumo.sem_matricula}")
     print(f"Sem setor na planilha: {resumo.sem_setor}")
@@ -104,7 +103,7 @@ def main_merge() -> int:
 
 def main_emails() -> int:
     """Entry point de console: td-emails."""
-    return main(["emails"])
+    return main(["emails"] + sys.argv[1:])
 
 
 def main_setores() -> int:

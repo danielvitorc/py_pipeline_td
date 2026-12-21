@@ -42,7 +42,6 @@ class ResumoEmails:
 
     planilha_usada: str
     mensagens_analisadas: int = 0
-    ignoradas_por_flag: int = 0
     encaminhadas: int = 0
     sem_matricula: int = 0
     sem_setor: int = 0
