@@ -62,11 +62,11 @@ O projeto resolve dois problemas operacionais:
 | # | Etapa | Detalhe |
 |---|-------|---------|
 | 1 | Verificação | Localiza o consolidado mais recente; se ausente, executa o merge antes de continuar |
-| 2 | Busca IMAP | Filtra mensagens recentes pelo remetente configurado (`EMAIL_REMETENTE_FILTRO`) |
-| 3 | Extração | Número do colaborador extraído do corpo via regex; pode ser matrícula antiga (colaboradores antigos) ou chapa (colaboradores novos); mensagens já com a flag `IMAP_FLAG_PROCESSADO` são ignoradas |
+| 2 | Busca IMAP | Filtra mensagens **não lidas dos últimos 2 dias** pelo remetente configurado (`EMAIL_REMETENTE_FILTRO`). A janela de 2 dias garante que e-mails recebidos com o serviço desligado não sejam perdidos ao religar |
+| 3 | Extração | Número do colaborador extraído do corpo via regex; pode ser matrícula antiga (colaboradores antigos) ou chapa (colaboradores novos) |
 | 4 | Resolução | Setor buscado no consolidado pela coluna `Matricula` (cobre colaboradores antigos); se não encontrar, tenta `Chapa` (cobre colaboradores novos, admitidos já no sistema RM) |
 | 5 | Encaminhamento | HTML original encaminhado por SMTP aos destinatários do setor em `config/setores.json` |
-| 6 | Marcação | Flag `IMAP_FLAG_PROCESSADO` aplicada à mensagem para idempotência |
+| 6 | Marcação | Mensagem marcada como lida (`\Seen`) após o encaminhamento para não ser processada novamente |
 
 ---
 
