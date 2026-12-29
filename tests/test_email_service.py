@@ -26,10 +26,11 @@ class ClienteFalso:
         self.encaminhadas.append((mensagem.uid, tuple(destinatarios)))
 
 
-def _settings(mapeamento):
+def _settings(mapeamento, emails_sem_setor=()):
     return SimpleNamespace(
         planilha_verificacao="exports/sra-merge/MERGE-*.xlsx",
         mapeamento_setores=mapeamento,
+        emails_sem_setor=tuple(emails_sem_setor),
     )
 
 
@@ -90,3 +91,28 @@ def test_rotina_registra_setor_sem_mapeamento(monkeypatch):
     assert resumo.encaminhadas == 0
     assert sorted(resumo.setores_sem_mapeamento) == ["Frota", "Inspeção capital"]
     assert cliente.marcadas == []
+
+
+def test_rotina_encaminha_para_fallback_sem_setor(monkeypatch):
+    monkeypatch.setattr(
+        email_service, "resolver_planilha_verificacao", lambda settings: "falso.xlsx"
+    )
+    monkeypatch.setattr(email_service.excel, "carregar_consolidado", lambda caminho: _planilha())
+
+    settings = _settings(
+        {"Inspeção capital": ["gestor@exemplo.com"], "Frota": ["frota@exemplo.com"]},
+        emails_sem_setor=["contingencia@exemplo.com"],
+    )
+    cliente = ClienteFalso(_mensagens())
+
+    resumo = email_service.executar_rotina(settings, cliente_email=cliente)
+
+    # A mensagem sem setor foi pela contingência; as demais seguiram normal.
+    assert resumo.encaminhadas == 3
+    assert resumo.sem_setor == 0
+    assert cliente.encaminhadas == [
+        ("2", ("contingencia@exemplo.com",)),
+        ("3", ("gestor@exemplo.com",)),
+        ("4", ("frota@exemplo.com",)),
+    ]
+    assert cliente.marcadas == ["2", "3", "4"]

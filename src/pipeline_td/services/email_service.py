@@ -62,23 +62,34 @@ def executar_rotina(settings: Settings, cliente_email=None) -> ResumoEmails:
                 continue
 
             setor = buscar_setor(mensagem.matricula, df_setores)
-            if not setor:
-                resumo.sem_setor += 1
-                logger.warning(
-                    "⚠️  Matrícula %s sem setor: %s", mensagem.matricula, mensagem.assunto
-                )
-                continue
+            destinatarios = None
+            rotulo = None
+            if setor:
+                destinatarios = settings.mapeamento_setores.get(setor)
+                rotulo = setor
+                if not destinatarios:
+                    resumo.setores_sem_mapeamento.append(setor)
+            if not destinatarios and settings.emails_sem_setor:
+                # Sem setor resolvido (ou setor sem mapeamento): contingência.
+                destinatarios = list(settings.emails_sem_setor)
+                rotulo = "sem setor (contingencia)"
 
-            destinatarios = settings.mapeamento_setores.get(setor)
             if not destinatarios:
-                resumo.setores_sem_mapeamento.append(setor)
-                logger.warning("⚠️  Setor sem destinatários: %s", setor)
+                if setor:
+                    logger.warning("⚠️  Setor sem destinatários e sem fallback: %s", setor)
+                else:
+                    resumo.sem_setor += 1
+                    logger.warning(
+                        "⚠️  Matrícula %s sem setor e sem fallback: %s",
+                        mensagem.matricula,
+                        mensagem.assunto,
+                    )
                 continue
 
             cliente_email.encaminhar(mensagem, destinatarios)
             cliente_email.marcar_processada(mensagem)
             resumo.encaminhadas += 1
-            logger.info("✅  [%s] %s", setor, mensagem.assunto)
+            logger.info("✅  [%s] %s", rotulo, mensagem.assunto)
 
     finally:
         if dono_do_cliente:

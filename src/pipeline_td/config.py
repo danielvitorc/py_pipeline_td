@@ -42,6 +42,9 @@ class Settings:
     # Roteamento: setor -> lista de destinatários.
     mapeamento_setores: dict[str, list[str]]
 
+    # Destinatários de contingência quando o setor não é resolvido.
+    emails_sem_setor: tuple[str, ...]
+
 
 def _carregar_mapeamento_setores() -> dict[str, list[str]]:
     """Carrega o mapeamento de setores do JSON configurado.
@@ -113,6 +116,14 @@ def carregar_settings() -> Settings:
     pasta_exports = env("PASTA_EXPORTS")
     pasta_saida = env("PASTA_SAIDA", default=os.path.join(pasta_exports, "sra-merge"))
 
+    emails_sem_setor_bruto = env("EMAILS_SEM_SETOR", default="")
+    emails_sem_setor = tuple(
+        destino.strip() for destino in emails_sem_setor_bruto.split(",") if destino.strip()
+    )
+    for destino in emails_sem_setor:
+        if "@" not in destino:
+            raise ValueError(f"EMAILS_SEM_SETOR: valor nao parece um e-mail: {destino!r}")
+
     return Settings(
         arquivo_base_td=arquivo_base_td,
         arquivo_base_rm=arquivo_base_rm,
@@ -132,4 +143,5 @@ def carregar_settings() -> Settings:
         dias_janela_busca=env("DIAS_JANELA_BUSCA", cast=int, default=2),
         intervalo_loop_segundos=env("INTERVALO_LOOP_SEGUNDOS", cast=int, default=300),
         mapeamento_setores=_carregar_mapeamento_setores(),
+        emails_sem_setor=emails_sem_setor,
     )

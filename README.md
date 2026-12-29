@@ -149,6 +149,7 @@ Edite o `.env` com os valores do seu ambiente:
 | `PASTA_SAIDA` | | `<PASTA_EXPORTS>/sra-merge` | Pasta onde o consolidado é gravado |
 | `PLANILHA_VERIFICACAO` | | `<PASTA_SAIDA>/MERGE-*.xlsx` | Caminho exato ou padrão glob do consolidado (o mais recente é escolhido) |
 | `ARQUIVO_SETORES` | | `config/setores.json` | Caminho do JSON de roteamento por setor |
+| `EMAILS_SEM_SETOR` | | `""` | Destinatários de contingência (separados por vírgula) quando a matrícula não resolve setor ou o setor não tem mapeamento |
 | `IMAP_SERVER` | | `""` | Servidor IMAP (ex.: `imap.gmail.com`) |
 | `SMTP_SERVER` | | `""` | Servidor SMTP (ex.: `smtp.gmail.com`) |
 | `SMTP_PORTA` | | `465` | Porta SMTP com SSL |
